@@ -1,0 +1,13 @@
+# Old drivers: no pid; "(0000:01:00)" without "PCI:"; "GPU at 0000:..." without "PCI:".
+# NVIDIA forum 47210, post 3 (GTX 780 Ti)
+[ 7968.019355] NVRM: GPU at PCI:0000:03:00: GPU-0af6db73-f4fc-6fab-80e4-899a77ec8749
+[ 7976.007281] NVRM: Xid (PCI:0000:03:00): 13, Graphics SM Warp Exception on (GPC 1, TPC 0): Stack Error
+[ 7976.007301] NVRM: Xid (PCI:0000:03:00): 13, Graphics Exception: ESR 0x50c648=0x1 0x50c650=0x0 0x50c644=0x0 0x50c64c=0x8000003b
+[ 7976.007399] NVRM: Xid (PCI:0000:03:00): 13, Graphics Exception: ChID 0008, Class 0000a197, Offset 00000000, Data 00000000
+[ 7980.030756] NVRM: Xid (PCI:0000:03:00): 31, Ch 0000000a, engmask 00000111, intr 10000000
+[ 7987.489575] NVRM: Xid (PCI:0000:03:00): 8, Channel 00000000
+# Bumblebee-Project/Bumblebee#70 (280.13)
+Feb  1 22:36:51 krischan-N43SN kernel: [  213.713431] NVRM: Xid (0000:01:00): 16, Head 00000000 Count 00000000
+# NebuTech/NBMiner#818: printk caller id after the timestamp
+May  8 19:49:00 hive3080_ kernel: [ 2027.507045][  T921] NVRM: GPU at PCI:0000:03:00: GPU-1b7dc474-13c3-3bf3-6fff-5b1a7fe54313
+May  8 19:49:00 hive3080_ kernel: [ 2027.550062][  T921] NVRM: Xid (PCI:0000:03:00): 45, pid=4761, Ch 00000010

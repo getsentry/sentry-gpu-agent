@@ -1,0 +1,6 @@
+# Xid 13: pid '<unknown>' on the SM lines, the real pid on the channel line.
+# ggml-org/llama.cpp#24324
+NVRM: Xid (PCI:0000:31:00): 13, pid='<unknown>', name=<unknown>, Graphics SM Warp Exception on (GPC 5, TPC 0, SM 0): Out Of Range Address
+NVRM: Xid (PCI:0000:31:00): 13, pid='<unknown>', name=<unknown>, Graphics SM Global Exception on (GPC 5, TPC 0, SM 0): Multiple Warp Errors
+NVRM: Xid (PCI:0000:31:00): 13, pid='<unknown>', name=<unknown>, Graphics Exception: ESR 0x52c730=0x107000e 0x52c734=0x24 0x52c728=0x4c1eb72 0x52c72c=0x174
+NVRM: Xid (PCI:0000:31:00): 13, pid=13253, name=llama-server, Graphics Exception: ChID 0008, Class 0000c3c0, Offset 00000510, Data 00419e84

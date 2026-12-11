@@ -1,0 +1,10 @@
+# GSP and recovery Xids: 120, 119, 154, 109, plus 74 and 154 in a Talos syslog prefix.
+# NVIDIA/open-gpu-kernel-modules#1239 (610.43.02)
+NVRM: Xid (PCI:0000:01:00): 120, GSP task exception: load access page fault (cause:0xd) @ pc:0x13b86d6, partition:4#0, task:3, gfid: 0
+NVRM: Xid (PCI:0000:01:00): 119, pid=8304, name=nvidia-smi, Timeout after 6s of waiting for RPC response from GPU0 GSP! Expected function 76 (GSP_RM_CONTROL) sequence 8788 (0x20800a4c 0x4).
+# NVIDIA/open-gpu-kernel-modules#1080
+[ 2934.711949] NVRM: Xid (PCI:0000:01:00): 109, pid=24239, name=Client-Win64-Sh, channel 0x00000003, errorString CTX SWITCH TIMEOUT, Info 0x8002
+# NVIDIA/open-gpu-kernel-modules#446 (8x A100 SXM4), Talos
+192.168.11.119: kern: warning: [2026-04-22T21:25:20.458998481Z]: NVRM: GPU at PCI:0000:48:00: GPU-5fc0bcec-c2e1-38dc-8994-2a9f9f3b709e
+192.168.11.119: kern: warning: [2026-04-22T21:26:20.599716692Z]: NVRM: Xid (PCI:0000:48:00): 74, pid=22884, name=VLLM::Worker_TP, NVLink: fatal error detected on link 8(0x0, 0x0, 0x10000, 0x0, 0x0, 0x0, 0x0)
+192.168.11.119: kern: warning: [2026-04-22T21:26:20.695845708Z]: NVRM: Xid (PCI:0000:48:00): 154, GPU recovery action changed from 0x0 (None) to 0x1 (GPU Reset Required)

@@ -1,0 +1,4 @@
+# A warp exception, then an Xid 31 in the same second, on one GPU (595.112.07).
+# ggml-org/llama.cpp#32935
+Nov 23 21:53:13 nixos kernel: NVRM: Xid (PCI:0000:01:00): 13, Graphics SM Warp Exception on (GPC 0, TPC 0, SM 0): Out Of Range Address
+Nov 23 21:53:13 nixos kernel: NVRM: Xid (PCI:0000:01:00): 31, pid=122659, name=llama-server, channel 0x00000010, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC1 GPCCLIENT_T1_2 faulted @ 0x7142_e6202000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_WRITE

@@ -1,0 +1,11 @@
+# Xid 43 in four driver generations.
+# akash-network/support#244 (535.183.01)
+[Wed Jul 31 23:14:18 2024] NVRM: GPU at PCI:0000:00:05: GPU-efbdfde9-5798-a6e7-4c46-12518fa15375
+[Wed Jul 31 23:14:18 2024] NVRM: GPU Board Serial Number: 1650423013443
+[Wed Jul 31 23:14:18 2024] NVRM: Xid (PCI:0000:00:05): 43, pid=1045242, name=pt_main_thread, Ch 00000008
+# vllm-project/vllm#59607
+[Wed Sep 30 14:41:36 2026] NVRM: Xid (PCI:0000:1b:00): 43, pid=1906858, name=VLLM::Worker, channel 0x0000000a
+# kubernetes-sigs/dra-driver-nvidia-gpu#904: PCI domain 0009
+[1231741.378609] NVRM: Xid (PCI:0009:01:00): 43, pid=3188489, name=trigger_xid, channel 0x0b00000a
+# NVIDIA forum 47210 (375.20)
+NVRM: Xid (PCI:0000:01:00): 43, Ch 00000020, engmask 00000101

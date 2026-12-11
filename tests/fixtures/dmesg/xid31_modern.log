@@ -1,0 +1,19 @@
+# Xid 31 with pid/name/channel and the MMU fault text on the same line, recent drivers.
+# vllm-project/vllm#56868 (8x B200)
+2026-09-22T13:05:20.636469+00:00 localhost kernel: NVRM: Xid (PCI:0000:3d:00): 31, pid=3323349, name=python3, channel 0x00000004, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC6 GPCCLIENT_T1_2 faulted @ 0xc21_0a4d1000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_WRITE
+2026-09-22T13:05:20.657497+00:00 localhost kernel: NVRM: Xid (PCI:0000:dc:00): 31, pid=3326788, name=python3, channel 0x00000004, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC1 GPCCLIENT_T1_1 faulted @ 0x8fa_e73b0000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_WRITE
+# vllm-project/vllm#59607 (H200), dmesg -T
+[Thu Oct  1 11:28:13 2026] NVRM: Xid (PCI:0000:1b:00): 31, pid=3550523, name=VLLM::Worker, channel 0x0000000c, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC1 GPCCLIENT_T1_13 faulted @ 0x8ad5_90dd9000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_READ
+# ggml-org/llama.cpp#32935 (595.112.07), journal
+Nov 18 14:57:04 nixos kernel: NVRM: Xid (PCI:0000:01:00): 31, pid=15878, name=llama-server, channel 0x00000013, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC1 GPCCLIENT_T1_2 faulted @ 0x7660_a0004000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_READ
+# NVIDIA/open-gpu-kernel-modules#1552 (620.70.06)
+[ 4564.314716] NVRM: Xid (PCI:0000:02:00): 31, pid=45848, name=eurotrucks2.exe, channel 0x00000029, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC2 GPCCLIENT_GCC faulted @ 0x0_00138000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_READ
+# heterodb/pg-strom#1023 (595.45.04): the GPU UUID line comes first
+[Wed Apr  8 06:01:40 2026] NVRM: GPU at PCI:0000:41:00: GPU-156b86ad-864c-d97d-4729-5c3405d88e76
+[Wed Apr  8 06:01:40 2026] NVRM: GPU Board Serial Number: 1652923017696
+[Wed Apr  8 06:01:40 2026] NVRM: Xid (PCI:0000:41:00): 31, pid=23509, name=postgres, channel 0x0000000a, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC6 GPCCLIENT_T1_4 faulted @ 0x7f5b_7dff7000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_READ
+# NVIDIA/open-gpu-kernel-modules#1187 (610.43.02)
+2026-06-10T17:06:52-07:00 kernel: NVRM: Xid (PCI:0000:49:00): 31, pid=161246, name=chrome, channel 0x00000029, intr 00000000. MMU Fault: ENGINE HOST0 HUBCLIENT_HOST faulted @ 0x0_04027000. Fault is of type FAULT_INFO_TYPE_UNSUPPORTED_KIND ACCESS_TYPE_VIRT_READ
+# NVIDIA/open-gpu-kernel-modules#1420 (615.71.09); <host> is the poster's redaction; 2nd line has no channel
+2026-10-05T07:10:17-05:00 <host> kernel: NVRM: Xid (PCI:0000:0b:00): 31, pid=3745576, name=UnrealEditor, channel 0x0000000e, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC0 UNRECOGNIZED_CLIENT faulted @ 0x813f7_000efcb0. Fault is of type UNRECOGNIZED_FAULT UNRECOGNIZED_ACCESS_TYPE
+2026-10-05T08:25:47-05:00 <host> kernel: NVRM: Xid (PCI:0000:0b:00): 31, pid=190466, name=UnrealEditor, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC0 UNRECOGNIZED_CLIENT faulted @ 0x813f4_00e2806e. Fault is of type UNRECOGNIZED_FAULT UNRECOGNIZED_ACCESS_TYPE

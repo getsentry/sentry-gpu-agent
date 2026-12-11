@@ -1,0 +1,10 @@
+# One Xid 13 on R580: several lines, only the last carries pid/name.
+# ggml-org/llama.cpp#17647 (580.95.05)
+[ 2428.900921] NVRM: GPU at PCI:0000:3b:00: GPU-f8da821f-e9aa-9436-2b31-8b78d536f308
+[ 2428.900990] NVRM: Xid (PCI:0000:3b:00): 13, Graphics SM Warp Exception on (GPC 0, TPC 0, SM 0): Out Of Range Address
+[ 2428.901053] NVRM: Xid (PCI:0000:3b:00): 13, Graphics SM Global Exception on (GPC 0, TPC 0, SM 0): Multiple Warp Errors
+[ 2428.901109] NVRM: Xid (PCI:0000:3b:00): 13, Graphics Exception: ESR 0x504730=0x100000e 0x504734=0x4 0x504728=0x4c1eb72 0x50472c=0x174
+[ 2428.901282] NVRM: Xid (PCI:0000:3b:00): 13, Graphics SM Warp Exception on (GPC 2, TPC 0, SM 0): Out Of Range Address
+[ 2428.901340] NVRM: Xid (PCI:0000:3b:00): 13, Graphics SM Global Exception on (GPC 2, TPC 0, SM 0): Multiple Warp Errors
+[ 2428.901393] NVRM: Xid (PCI:0000:3b:00): 13, Graphics Exception: ESR 0x514730=0x103000e 0x514734=0x4 0x514728=0x4c1eb72 0x51472c=0x174
+[ 2428.904586] NVRM: Xid (PCI:0000:3b:00): 13, pid=2218, name=rpc-server, Graphics Exception: channel 0x0000000c, Class 0000c5c0, Offset 00000000, Data 00000000

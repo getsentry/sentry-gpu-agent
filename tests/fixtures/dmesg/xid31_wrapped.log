@@ -1,0 +1,5 @@
+# Xid 31 with the fault text wrapped onto following lines (as posted; probably the poster's wrapping).
+# NVIDIA/open-gpu-kernel-modules#1303
+NVRM: Xid (PCI:0000:01:00): 31, pid=2356631, name=chrome, channel 0x00000013, intr 00000000.
+      MMU Fault: ENGINE GRAPHICS GPC1 GPCCLIENT_RAST faulted @ 0x0_00000000.
+      Fault is of type FAULT_PTE ACCESS_TYPE_VIRT_READ

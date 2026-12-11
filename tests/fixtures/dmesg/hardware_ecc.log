@@ -1,0 +1,6 @@
+# ECC: Xid 48, 63, 64 on one GPU (550.127.05), syslog + dmesg prefix.
+# NVIDIA/gpu-operator#1146
+Dec  2 10:45:06 worker4 kernel: [240405.181816] NVRM: GPU at PCI:0000:07:00: GPU-2118e7da-363b-b866-9da6-7e0d8e40be2d
+Dec  2 10:45:06 worker4 kernel: [240405.181820] NVRM: Xid (PCI:0000:07:00): 48, pid='<unknown>', name=<unknown>, An uncorrectable double bit error (DBE) has been detected on GPU in the framebuffer at physAddr 0x7fdf0de80 partition 5, subpartition 1.
+Dec  2 10:45:06 worker4 kernel: [240405.209362] NVRM: Xid (PCI:0000:07:00): 63, pid='<unknown>', name=<unknown>, Dynamic Page Retirement: New page retired, reboot to activate (0x00000000007fdd7d).
+Dec  2 10:45:40 worker4 kernel: [240439.294589] NVRM: Xid (PCI:0000:07:00): 64, pid='<unknown>', name=<unknown>, Dynamic Page Retirement: Blacklisting failed.  Page should have been blacklisted on boot(0x00000000007fffa8).

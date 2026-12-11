@@ -1,0 +1,11 @@
+# Xid 31, the older "Ch 000000xx" style (R535-R550).
+# akash-network/support#244 (535.183.01)
+[Mon Aug  5 03:54:13 2024] NVRM: Xid (PCI:0000:00:07): 31, pid=2512125, name=python3.10, Ch 00000008, intr 00000000. MMU Fault: ENGINE GRAPHICS GPCCLIENT_T1_8 faulted @ 0x73ac_1c000000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_WRITE
+# NVIDIA/open-gpu-kernel-modules#338
+[ 3896.223804] NVRM: Xid (PCI:0000:00:1e): 31, pid=42009, name=a.out, Ch 00000007, intr 00000000. MMU Fault: ENGINE GRAPHICS GPCCLIENT_T1_0 faulted @ 0x5558_a1468000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_ATOMIC
+# openmm/openmm#4393 (535.54.03): one pid faults on two GPUs
+Jan 10 13:04:04 metrocubo03 kernel: NVRM: Xid (PCI:0000:5e:00): 31, pid=223309, name=python, Ch 00000020, intr 00000000. MMU Fault: ENGINE GRAPHICS GPCCLIENT_T1_0 faulted @ 0x7fd5_36fff000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_READ
+Jan 10 13:04:04 metrocubo03 kernel: NVRM: GPU at PCI:0000:86:00: GPU-dad02651-39ac-0468-3861-94c893bc4829
+Jan 10 13:04:04 metrocubo03 kernel: NVRM: Xid (PCI:0000:86:00): 31, pid=223309, name=python, Ch 00000020, intr 00000000. MMU Fault: ENGINE GRAPHICS GPCCLIENT_T1_0 faulted @ 0x7fd5_34fff000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_READ
+# rwth-i6/sisyphus#176: relative dmesg timestamp, ACCESS_TYPE_WRITE without VIRT_
+[  +0.001557] NVRM: Xid (PCI:0000:03:00): 31, pid=75125, name=python3, Ch 00000008, intr 30000000. MMU Fault: ENGINE GRAPHICS GPCCLIENT_T1_3 faulted @ 0x7f39_280b4000. Fault is of type FAULT_PDE ACCESS_TYPE_WRITE

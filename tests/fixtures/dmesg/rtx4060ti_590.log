@@ -1,0 +1,28 @@
+# RTX 4060 Ti, driver 590.48.01, our own crashes (dmesg -T). Dumps on: bad write in a program that ends at once
+[Wed Dec  2 09:39:00 2026] NVRM: Xid (PCI:0000:00:07): 31, pid=141701, name=lost, channel 0x00000008, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC1 UNRECOGNIZED_CLIENT faulted @ 0x1813ff_00000000. Fault is of type UNRECOGNIZED_FAULT UNRECOGNIZED_ACCESS_TYPE
+[Wed Dec  2 09:39:00 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Warp Exception on (GPC 1, TPC 0, SM 0): MMU Fault
+[Wed Dec  2 09:39:00 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics Exception: ESR 0x50c730=0x8000017 0x50c734=0x20 0x50c728=0xf81eb60 0x50c72c=0x1174
+# Dumps off: bad address, misaligned address, bad function pointer
+[Wed Dec  2 09:39:23 2026] NVRM: Xid (PCI:0000:00:07): 31, pid=142420, name=crash, channel 0x00000008, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC2 GPCCLIENT_T1_0 faulted @ 0x72c7_da94d000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_WRITE
+[Wed Dec  2 09:40:24 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Warp Exception on (GPC 1, TPC 0, SM 0): Misaligned Address
+[Wed Dec  2 09:40:24 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics Exception: ESR 0x50c730=0x500000f 0x50c734=0x0 0x50c728=0xf81eb60 0x50c72c=0x1174
+[Wed Dec  2 09:40:24 2026] NVRM: Xid (PCI:0000:00:07): 13, pid=142945, name=crash, Graphics Exception: channel 0x00000008, Class 0000c9c0, Offset 00000510, Data 0017e2ac
+[Wed Dec  2 09:41:46 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Warp Exception on (GPC 1, TPC 0, SM 0): PC Overflow
+[Wed Dec  2 09:41:46 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics Exception: ESR 0x50c730=0x6 0x50c734=0x20 0x50c728=0xf81eb60 0x50c72c=0x1174
+[Wed Dec  2 09:41:46 2026] NVRM: Xid (PCI:0000:00:07): 43, pid=143329, name=crash, channel 0x00000008
+# Dumps on: bad address; misaligned address
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Warp Exception on (GPC 0, TPC 0, SM 0): MMU Fault
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Global Exception on (GPC 0, TPC 0, SM 0): Multiple Warp Errors
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics Exception: ESR 0x504730=0x8040017 0x504734=0x24 0x504728=0xf81eb60 0x50472c=0x1174
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Warp Exception on (GPC 1, TPC 0, SM 0): MMU Fault
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Global Exception on (GPC 1, TPC 0, SM 0): Multiple Warp Errors
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics Exception: ESR 0x50c730=0x8040017 0x50c734=0x24 0x50c728=0xf81eb60 0x50c72c=0x1174
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Warp Exception on (GPC 1, TPC 2, SM 0): MMU Fault
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Global Exception on (GPC 1, TPC 2, SM 0): Multiple Warp Errors
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics Exception: ESR 0x50d730=0x8040017 0x50d734=0x24 0x50d728=0xf81eb60 0x50d72c=0x1174
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Warp Exception on (GPC 2, TPC 0, SM 0): MMU Fault
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Global Exception on (GPC 2, TPC 0, SM 0): Multiple Warp Errors
+[Wed Dec  2 09:42:47 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics Exception: ESR 0x514730=0x8040017 0x514734=0x24 0x514728=0xf81eb60 0x51472c=0x1174
+[Wed Dec  2 09:42:48 2026] NVRM: Xid (PCI:0000:00:07): 31, pid=143608, name=crash, channel 0x00000008, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC0 UNRECOGNIZED_CLIENT faulted @ 0x1813fd_0046a4a6. Fault is of type UNRECOGNIZED_FAULT UNRECOGNIZED_ACCESS_TYPE
+[Wed Dec  2 09:43:49 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics SM Warp Exception on (GPC 1, TPC 0, SM 0): Misaligned Address
+[Wed Dec  2 09:43:49 2026] NVRM: Xid (PCI:0000:00:07): 13, Graphics Exception: ESR 0x50c730=0x500000f 0x50c734=0x20 0x50c728=0xf81eb60 0x50c72c=0x1174

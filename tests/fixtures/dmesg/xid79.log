@@ -1,0 +1,10 @@
+# Xid 79, GPU fallen off the bus.
+# ollama/ollama#1769 (550.90.07)
+[20922.713866] NVRM: GPU at PCI:0000:88:00: GPU-0a469c40-39b4-37e0-3229-5ff659d33432
+[20922.713885] NVRM: Xid (PCI:0000:88:00): 79, pid='<unknown>', name=<unknown>, GPU has fallen off the bus.
+[20922.713893] NVRM: GPU 0000:88:00.0: GPU has fallen off the bus.
+# pytorch/pytorch#43685: pid, no name
+Aug 26 15:28:16 ailcm-ai1 kernel: [87474.832736] NVRM: Xid (PCI:0000:17:00): 79, pid=24953, GPU has fallen off the bus.
+# mlcommons/inference#1830: two log lines glued together as posted
+Aug 23 11:18:28 fuseadm-ADDC-KBL-DDR4 kernel: [ 1013.946358] NVRM: Xid (PCI:0000:02:00): 79, pid='<unknown>', name=<unknown>, GPU has fallen off the bus.
+Aug 23 11:18:28 fuseadm-ADDC-KBL-DDR4 kernel: [ 1013.946362] pcieport 0000:00:1c.0: PCIe Bus Error: severity=Correctable, type=Physical Layer, (Receiver ID)Aug 23 11:18:28 fuseadm-ADDC-KBL-DDR4 kernel: [ 1013.946365] NVRM: GPU 0000:02:00.0: GPU has fallen off the bus.

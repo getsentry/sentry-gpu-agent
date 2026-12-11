@@ -1,0 +1,6 @@
+# Xid 13 with pid but no name, syslog + dmesg prefix (510.73.05). Illegal instruction.
+# forums.developer.nvidia.com/t/.../217208
+Jun 10 12:36:18 U109 kernel: [  602.770376] NVRM: GPU at PCI:0000:01:00: GPU-8a35fa6d-3e3c-ab21-659b-78fef4318cf5
+Jun 10 12:36:18 U109 kernel: [  602.770379] NVRM: Xid (PCI:0000:01:00): 13, pid=538, Graphics SM Warp Exception on (GPC 0, TPC 0, SM 1): Illegal Instruction Encoding
+Jun 10 12:36:18 U109 kernel: [  602.770386] NVRM: Xid (PCI:0000:01:00): 13, pid=538, Graphics SM Global Exception on (GPC 0, TPC 0, SM 1): Multiple Warp Errors
+Jun 10 12:36:18 U109 kernel: [  602.770391] NVRM: Xid (PCI:0000:01:00): 13, pid=538, Graphics Exception: ESR 0x5047b0=0xd0009 0x5047b4=0x4 0x5047a8=0xc81eb60 0x5047ac=0x1174

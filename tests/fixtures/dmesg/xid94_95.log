@@ -1,0 +1,10 @@
+# Contained (94) and uncontained (95) ECC errors.
+# akash-network/support#244 (535.183.01)
+[Fri Aug  9 13:32:56 2024] NVRM: GPU at PCI:0000:00:08: GPU-c24840ec-8de1-83d5-b126-08000173ae32
+[Fri Aug  9 13:32:56 2024] NVRM: GPU Board Serial Number: 1652923018111
+[Fri Aug  9 13:32:56 2024] NVRM: Xid (PCI:0000:00:08): 94, pid='<unknown>', name=<unknown>, Contained: SM (0x1). RST: No, D-RST: No
+[Fri Aug  9 13:32:56 2024] NVRM: Xid (PCI:0000:00:08): 94, pid=3780430, name=pt_main_thread, Ch 00000008
+# mindprince/gonvml#15: the current task (kubelet) on the summary lines, the owner on the channel line
+Sep 06 16:51:50 foobar kernel: NVRM: Xid (PCI:0000:db:00): 95, pid=7101, name=kubelet, Uncontained: FBHUB. RST: Yes, D-RST: No
+Sep 06 16:51:51 foobar kernel: NVRM: Xid (PCI:0000:db:00): 95, pid=2362883, name=python, Ch 0000000a
+Sep 06 16:51:51 foobar kernel: NVRM: Xid (PCI:0000:db:00): 95, pid=7101, name=kubelet, Uncontained: PCIE. RST: Yes, D-RST: No
