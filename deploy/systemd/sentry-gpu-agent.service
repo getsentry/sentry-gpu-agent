@@ -1,0 +1,49 @@
+# Install:
+#   pip install 'sentry-gpu-agent[nvml]'          (or a venv under /opt/sentry-gpu-agent)
+#   install -m 0644 config/sentry-gpu-agent.toml /etc/sentry-gpu-agent/config.toml
+#   echo 'SENTRY_DSN=https://<key>@o0.ingest.sentry.io/<project>' > /etc/sentry-gpu-agent/env
+#   chmod 0600 /etc/sentry-gpu-agent/env
+#   useradd --system --no-create-home sentry-gpu-agent
+#   systemctl daemon-reload && systemctl enable --now sentry-gpu-agent
+[Unit]
+Description=sentry-gpu-agent: NVIDIA Xid errors and CUDA coredumps to Sentry
+Documentation=file:///usr/share/doc/sentry-gpu-agent/README.md
+After=network-online.target nvidia-persistenced.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/sentry-gpu-agent/env
+ExecStart=/usr/local/bin/sentry-gpu-agent run --config /etc/sentry-gpu-agent/config.toml
+Restart=always
+RestartSec=5
+
+# Least privilege: an own user, plus CAP_SYSLOG for /dev/kmsg (Xid pid and fault address).
+# CAP_DAC_OVERRIDE: to read, rename and delete dumps in another user's 0700 subfolder.
+# Not DynamicUser: that hides the state directory in /var/lib/private, where workloads can't write.
+User=sentry-gpu-agent
+SupplementaryGroups=video
+AmbientCapabilities=CAP_SYSLOG CAP_DAC_OVERRIDE
+CapabilityBoundingSet=CAP_SYSLOG CAP_DAC_OVERRIDE
+StateDirectory=sentry-gpu-agent
+StateDirectoryMode=0755
+# Workloads of any user write dumps here. The agent owns it, so it may rename and delete them.
+# Dumps that stay are deleted after dumps.delete_after_days (7) in config.toml.
+ExecStartPre=/bin/mkdir -p /var/lib/sentry-gpu-agent/dumps
+ExecStartPre=/bin/chmod 1777 /var/lib/sentry-gpu-agent/dumps
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+# NVML needs the NVIDIA device nodes.
+DeviceAllow=/dev/nvidiactl rw
+DeviceAllow=/dev/nvidia-uvm rw
+# The name in /proc/devices before driver 550, and since.
+DeviceAllow=char-nvidia-frontend rw
+DeviceAllow=char-nvidia rw
+DeviceAllow=/dev/kmsg r
+MemoryMax=256M
+CPUQuota=20%
+
+[Install]
+WantedBy=multi-user.target

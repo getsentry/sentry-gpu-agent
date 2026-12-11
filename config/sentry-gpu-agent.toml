@@ -1,0 +1,112 @@
+# sentry-gpu-agent configuration. Every key is optional; the values below are the defaults
+# unless marked "example". Environment variables win over this file:
+#   SENTRY_DSN, SENTRY_GPU_AGENT_DUMPS_DSN, NODE_NAME, SENTRY_ENVIRONMENT, SENTRY_AUTH_TOKEN.
+
+# Where Xid events go. Usually a dedicated "gpu-nodes" project, so the bad-node alert has
+# its own issue stream. Prefer SENTRY_DSN from a secret over writing it here.
+dsn = ""
+environment = "production"
+# Defaults to $NODE_NAME (Kubernetes downward API), then the hostname. The bad-node rule
+# groups by this, so it must be the node, not the pod.
+node_name = ""
+log_level = "info"
+
+[xid]
+# nvml:  NVML Xid events. Unprivileged; works in a container. No pid, no fault address.
+# kmsg:  /dev/kmsg. Needs CAP_SYSLOG (or kernel.dmesg_restrict=0). Gives pid, process name
+#        and, for Xid 31, the faulting address.
+# file:  tail a log file (file_path), e.g. /var/log/kern.log when /dev/kmsg isn't mounted.
+# stdin: read lines from a pipe, e.g. `journalctl -kf -o short-iso | sentry-gpu-agent run`.
+# With nvml plus a kernel-log source, the same Xid seen by both is merged into one event.
+sources = ["nvml", "kmsg"]
+kmsg_path = "/dev/kmsg"
+file_path = "/var/log/kern.log"
+# Lines of one Xid (Xid 13 prints three or more) arriving within this many seconds become one event.
+group_window_seconds = 1.0
+# How late the kernel-log line may be after the NVML event (and vice versa). NVML events wait for this
+# plus group_window_seconds.
+merge_window_seconds = 2.0
+# Which Xids to report. `only` empty means all; `ignore` removes some. A number can't be in both.
+# Neither ever drops a dump. Examples: only = [31, 13, 79]   ignore = [43]
+only = []
+ignore = []
+# Another Sentry level (fatal, error, warning, info, debug) for some Xids.
+# Example: levels = {43 = "warning", 79 = "fatal"}
+levels = {}
+# One issue per node and Xid number. Placeholders: {node} {xid} {gpu_uuid} {pci_bus_id} {category}.
+# Add "{gpu_uuid}" to split per GPU instead.
+fingerprint = ["gpu-xid", "{node}", "{xid}"]
+# When no join names the job's owner, count the owner of the faulting pid (from /proc) as the user,
+# or the job for root and unnamed uids. Needs hostPID in Kubernetes.
+user_from_process = true
+
+[nvml]
+# How often to record which pids run on which GPU (used to name the process for NVML Xids).
+process_poll_seconds = 1.0
+process_memory_seconds = 10.0
+
+[dumps]
+# Upload CUDA coredumps (.nvcudmp, .nvcudmp.gz) written to this directory, plus their sidecar JSON.
+enabled = true
+directory = "/var/lib/sentry-gpu-agent/dumps"
+patterns = ["*.nvcudmp", "*.nvcudmp.gz"]
+# A dump is finished when its size hasn't changed for this long and its pid has exited.
+settle_seconds = 2.0
+poll_seconds = 1.0
+wait_for_pid_exit = true
+# "gzip": every dump larger than gzip_min_bytes is gzipped (streaming, 1 MiB at a time) before
+# upload and sent as <name>.nvcudmp.gz (application/gzip); smaller dumps go raw, and dumps that are
+# already .nvcudmp.gz (driver gzip_compress) go as they are. Lightweight dumps shrink about 10x.
+# "none" never compresses; Teapot refuses raw dumps over 256 MiB, so the agent warns about those.
+compress = "gzip"
+gzip_min_bytes = 16777216
+# Larger dumps (after compression) are not uploaded; an event with tag cuda.coredump=too_large is.
+max_upload_bytes = 104857600
+# Where a dump is gzipped before upload. "" is next to the dump. In a container with a read-only
+# root, mount an emptyDir and name it here. One dump at a time, so it needs at most about
+# max_upload_bytes. If nothing can be written there, the dump is sent uncompressed.
+temp_dir = ""
+# "delete" removes the dump and sidecar after a successful upload; "keep" leaves them and
+# marks the dump with X.sent so it isn't sent again. Also kept when Relay can't confirm the key.
+after_upload = "delete"
+# Dumps that stay on disk (too large, failed for good, sent with after_upload = "keep", or sent by the
+# SDK) are deleted with their sidecars this many days after that happened. Checked every hour. 0 never
+# deletes them.
+delete_after_days = 7.0
+# Try dumps that failed for good, such as with a wrong key, once more at each start of the agent.
+retry_refused = true
+# Example: send dumps to the application's project instead (or SENTRY_GPU_AGENT_DUMPS_DSN).
+dsn = ""
+state_file = "/var/lib/sentry-gpu-agent/state.json"
+# Claiming, shared with the SDK's own watcher: an uploader renames X.nvcudmp to
+# X.nvcudmp.uploading first and skips dumps already claimed or marked X.nvcudmp.sent.
+# A claim untouched this long (its uploader died) is released back to X.nvcudmp. The same as
+# sentry-python's stale-claim time, so neither side releases a claim the other still holds.
+claim_timeout_seconds = 3600.0
+# Also scan one level of subdirectories: one per pod in Kubernetes (subPathExpr), because pods
+# on a node share the hostPath and in-container pids collide.
+scan_subdirectories = true
+# Off by default: dumps go to dumps.dsn (else dsn), the agent's own configuration. Turning it on
+# sends each dump to the DSN its sidecar names (sentry-python writes options.dsn), i.e. to the
+# application's project, but only if that DSN's host is in dsn_allowlist; any other sidecar DSN is
+# logged and ignored. Without the allowlist, anything that can write to the dump directory could
+# make the agent POST to any URL. The DSN, proxy and certificate settings are always removed from
+# the attached sidecar.
+use_sidecar_dsn = false
+# Example: dsn_allowlist = ["o0.ingest.sentry.io", "relay.internal"]
+dsn_allowlist = []
+
+[join]
+# A dump that finishes within this many seconds of an Xid on the same GPU is linked to it.
+window_seconds = 30.0
+# Optional: look up the SDK's error event for each Xid through Sentry's API and link to it.
+# Needs an auth token with event:read in $SENTRY_AUTH_TOKEN (or the variable named below).
+# The Xid event waits up to wait_seconds for the SDK event to be ingested.
+sentry_api = false
+sentry_url = "https://sentry.io"
+org = ""
+# Project ids to search; empty searches every project the token can see.
+projects = []
+auth_token_env = "SENTRY_AUTH_TOKEN"
+wait_seconds = 15.0
+poll_seconds = 5.0

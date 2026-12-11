@@ -1,0 +1,28 @@
+{
+  "name": "GPU hardware Xid (ECC, NVLink, fell off the bus)",
+  "enabled": true,
+  "config": {"frequency": 60},
+  "triggers": {
+    "logicType": "any-short",
+    "conditions": [
+      {"type": "first_seen_event", "comparison": true, "conditionResult": true},
+      {"type": "regression_event", "comparison": true, "conditionResult": true}
+    ]
+  },
+  "actionFilters": [
+    {
+      "logicType": "all",
+      "conditions": [
+        {
+          "type": "tagged_event",
+          "comparison": {"key": "xid.category", "match": "eq", "value": "hardware"},
+          "conditionResult": true
+        }
+      ],
+      "actions": [
+        {"type": "email", "config": {"targetType": "issue_owners"}, "data": {"fallthroughType": "ActiveMembers"}}
+      ]
+    }
+  ],
+  "detectorIds": []
+}

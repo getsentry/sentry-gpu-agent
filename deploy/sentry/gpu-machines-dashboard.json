@@ -1,0 +1,23 @@
+{
+  "title": "GPU machines",
+  "period": "24h",
+  "projects": [],
+  "widgets": [
+    {
+      "title": "Users and failures per machine",
+      "displayType": "table",
+      "widgetType": "error-events",
+      "interval": "1h",
+      "queries": [
+        {
+          "name": "",
+          "fields": ["node", "count_unique(user)", "count()", "count_unique(issue)"],
+          "columns": ["node"],
+          "aggregates": ["count_unique(user)", "count()", "count_unique(issue)"],
+          "conditions": "has:node (has:gpu.uuid OR has:xid.category OR has:cuda.coredump)",
+          "orderby": "-count_unique(user)"
+        }
+      ]
+    }
+  ]
+}

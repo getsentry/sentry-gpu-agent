@@ -1,0 +1,157 @@
+# sentry-gpu-agent on every GPU node.
+#
+#   kubectl create namespace sentry-gpu-agent
+#   kubectl -n sentry-gpu-agent create secret generic sentry-gpu-agent \
+#       --from-literal=dsn='https://<key>@o0.ingest.sentry.io/<project>'
+#   kubectl apply -f deploy/kubernetes/daemonset.yaml
+#
+# Two modes:
+# - Unprivileged (default below): NVML Xid events only. Every Xid arrives, but without the
+#   pid and, for Xid 31, without the faulting address.
+# - With the kernel log: make the container privileged and uncomment the /dev/kmsg mount. The
+#   device is refused to other containers, also with CAP_SYSLOG.
+#
+# CUDA coredumps: the agent uploads every finished dump under /var/lib/sentry-gpu-agent/dumps
+# on the node (and one level of subdirectories). The SDK's own watcher subprocess dies with its
+# container and a pod's /tmp is gone after a restart, so in Kubernetes the agent is the uploader
+# that survives. See the example workload at the end of this file for the matching mount and
+# CUDA_COREDUMP_FILE path.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sentry-gpu-agent
+  namespace: sentry-gpu-agent
+data:
+  config.toml: |
+    environment = "production"
+    [xid]
+    sources = ["nvml", "kmsg"]   # kmsg is skipped with a warning when it isn't readable
+    fingerprint = ["gpu-xid", "{node}", "{xid}"]
+    # only = [31, 13, 79]          # report only these Xids; empty (the default) means all
+    # ignore = [43]                # report everything except these
+    # levels = {43 = "warning"}    # another Sentry level for some
+    [dumps]
+    directory = "/var/lib/sentry-gpu-agent/dumps"
+    state_file = "/var/lib/sentry-gpu-agent/state.json"
+    scan_subdirectories = true     # one subdirectory per pod (see the workload example)
+    # The pid in a dump's name is the pod's pid, not the host's: don't look it up in /proc.
+    wait_for_pid_exit = false
+    delete_after_days = 7          # dumps that stay on disk; 0 never deletes them
+    retry_refused = true           # try dumps that failed for good again at each start
+    temp_dir = "/tmp"              # the emptyDir below; the root filesystem is read-only
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: sentry-gpu-agent
+  namespace: sentry-gpu-agent
+  labels: {app.kubernetes.io/name: sentry-gpu-agent}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: sentry-gpu-agent}
+  updateStrategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 10%}}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: sentry-gpu-agent}
+    spec:
+      # Only GPU nodes (label set by the GPU operator / NFD).
+      nodeSelector:
+        nvidia.com/gpu.present: "true"
+      tolerations:
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      # The NVIDIA runtime injects libnvidia-ml.so; without a GPU request, ask for it explicitly.
+      runtimeClassName: nvidia
+      # hostPID: the kernel log and NVML report host pids; /proc lookups (process name, owner,
+      # pod UID) only resolve with the host's pid namespace. Job env also needs SYS_PTRACE.
+      hostPID: true
+      priorityClassName: system-node-critical
+      containers:
+        - name: agent
+          image: <registry>/sentry-gpu-agent:0.1.0   # build from ./Dockerfile
+          args: ["run", "--config", "/etc/sentry-gpu-agent/config.toml"]
+          env:
+            - name: SENTRY_DSN
+              valueFrom: {secretKeyRef: {name: sentry-gpu-agent, key: dsn}}
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            # See every GPU without requesting one (doesn't take a GPU from the scheduler).
+            - {name: NVIDIA_VISIBLE_DEVICES, value: all}
+            - {name: NVIDIA_DRIVER_CAPABILITIES, value: utility}
+          securityContext:
+            runAsUser: 0          # to delete other pods' dumps
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add:
+                # Dumps can be in another user's 0700 folder. Renaming and deleting there needs
+                # DAC_OVERRIDE, which also covers reading.
+                - DAC_OVERRIDE
+          resources:
+            requests: {cpu: 10m, memory: 48Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: config, mountPath: /etc/sentry-gpu-agent, readOnly: true}
+            - {name: state, mountPath: /var/lib/sentry-gpu-agent}
+            - {name: tmp, mountPath: /tmp}
+            # - {name: kmsg, mountPath: /dev/kmsg, readOnly: true}
+      initContainers:
+        # Workload pods often run as non-root: let them create their per-pod subdirectory.
+        - name: dump-dir
+          image: busybox:1.36
+          command: ["sh", "-c", "mkdir -p /var/lib/sentry-gpu-agent/dumps && chmod 1777 /var/lib/sentry-gpu-agent/dumps"]
+          volumeMounts:
+            - {name: state, mountPath: /var/lib/sentry-gpu-agent}
+      volumes:
+        - name: config
+          configMap: {name: sentry-gpu-agent}
+        - name: state
+          hostPath: {path: /var/lib/sentry-gpu-agent, type: DirectoryOrCreate}
+        # Dumps are gzipped here, one at a time, up to max_upload_bytes (100 MiB).
+        - name: tmp
+          emptyDir: {sizeLimit: 512Mi}
+        # - name: kmsg
+        #   hostPath: {path: /dev/kmsg, type: CharDevice}
+---
+# Example workload: how a training pod hands its CUDA coredumps to the agent.
+#
+# - Mount the node's dump directory, one subdirectory per pod (subPathExpr), because pods on a
+#   node share it and the pids in dump names are per-container (every pod's main process may be
+#   pid 1 or 7).
+# - With sentry-python's PyTorch integration, point it there and let it arm dumps:
+#     PyTorchIntegration(cuda_coredumps="on_repeat", cuda_coredump_dir="/var/lib/sentry-gpu-agent/dumps")
+#   It sets CUDA_COREDUMP_FILE under that directory and writes the sidecar <dump>.json next to the
+#   dump, which on the node is .../dumps/<pod name>/<dump>(.json). The agent takes the pid from the
+#   sidecar, so it doesn't matter whether the name is <pid>.nvcudmp or <host>.<pid>.nvcudmp.
+# - Without the SDK, set the variables yourself (lightweight flags; never skip_abort):
+#     CUDA_ENABLE_COREDUMP_ON_EXCEPTION=1
+#     CUDA_COREDUMP_GENERATION_FLAGS=skip_nonrelocated_elf_images,skip_global_memory,skip_shared_memory,skip_local_memory,skip_constbank_memory
+#     CUDA_COREDUMP_FILE=/var/lib/sentry-gpu-agent/dumps/%h.%p.%t.nvcudmp
+#   The agent then builds the event from the file name alone (pod, pid).
+# - Dumps go to the agent's own DSN. To send them to the app's project from the sidecar instead,
+#   set use_sidecar_dsn = true and list the allowed DSN hosts in dsn_allowlist.
+# - The SDK's watcher and the agent may both see a dump. Whoever renames it to
+#   <name>.nvcudmp.uploading first uploads it; the other skips it (and anything with a .sent marker).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: trainer-example
+spec:
+  restartPolicy: OnFailure
+  containers:
+    - name: trainer
+      image: <your training image>
+      env:
+        - name: POD_NAME
+          valueFrom: {fieldRef: {fieldPath: metadata.name}}
+        - name: NODE_NAME   # so the SDK's server_name is the node, for the bad-node rule
+          valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+      resources:
+        limits: {nvidia.com/gpu: 1}
+      volumeMounts:
+        - name: cuda-dumps
+          mountPath: /var/lib/sentry-gpu-agent/dumps
+          subPathExpr: $(POD_NAME)
+  volumes:
+    - name: cuda-dumps
+      hostPath: {path: /var/lib/sentry-gpu-agent/dumps, type: DirectoryOrCreate}

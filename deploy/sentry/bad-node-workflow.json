@@ -1,0 +1,27 @@
+{
+  "name": "Bad GPU node: an application Xid on one node hit more than 3 users in a day",
+  "enabled": true,
+  "config": {"frequency": 1440},
+  "triggers": {"logicType": "any-short", "conditions": []},
+  "actionFilters": [
+    {
+      "logicType": "all",
+      "conditions": [
+        {
+          "type": "event_unique_user_frequency_count",
+          "comparison": {"interval": "1d", "value": 3},
+          "conditionResult": true
+        },
+        {
+          "type": "tagged_event",
+          "comparison": {"key": "xid.category", "match": "eq", "value": "application"},
+          "conditionResult": true
+        }
+      ],
+      "actions": [
+        {"type": "email", "config": {"targetType": "issue_owners"}, "data": {"fallthroughType": "ActiveMembers"}}
+      ]
+    }
+  ],
+  "detectorIds": []
+}
