@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentry-gpu-agent"
+version = "0.1.0"
+description = "Report NVIDIA Xid errors and CUDA coredumps from GPU nodes to Sentry"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+nvml = ["nvidia-ml-py>=12.535"]
+test = ["pytest>=7"]
+
+[project.scripts]
+sentry-gpu-agent = "sentry_gpu_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
